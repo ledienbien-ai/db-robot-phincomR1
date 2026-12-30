@@ -435,6 +435,15 @@ Thẻ **Báo thức** trong tab System:
 Giờ báo theo múi giờ của thẻ **Vị trí & thời tiết**. Báo thức nằm trên loa (AlarmManager), không cần
 máy chủ hay Internet; sau khi mất điện, loa tự hẹn lại khi đồng hồ đã đúng giờ.
 
+## Sao lưu cài đặt
+
+Thẻ **Sao lưu cài đặt** trong tab System: **Tải bản sao lưu** lưu cài đặt của loa thành một tệp JSON,
+**Khôi phục…** đọc lại tệp đó (sau khi cài lại ứng dụng, hoặc trên loa khác) rồi khởi động lại ứng dụng.
+
+Trang điều khiển không có đăng nhập, nên tệp **không chứa** token Home Assistant, khoá API của LLM và
+token máy chủ MCP; loa đang có sẵn thì giữ nguyên, loa mới thì nhập lại. Tệp âm thanh báo thức, ảnh
+nền chat và mật khẩu Wi-Fi cũng không được sao lưu (`data/SettingsBackup.java`).
+
 ## Nhóm loa
 
 Thẻ **Nhóm loa & màn hình phụ** trong tab System:
