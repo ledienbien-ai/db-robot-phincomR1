@@ -10,6 +10,7 @@ import info.dourok.voicebot.market.MarketPrices
 import info.dourok.voicebot.domain.voice.AppLog
 import info.dourok.voicebot.media.LocalMusicPlayer
 import info.dourok.voicebot.media.MusicService
+import info.dourok.voicebot.media.Podcasts
 import info.dourok.voicebot.media.RadioStations
 import info.dourok.voicebot.net.SpeakerAddress
 import info.dourok.voicebot.weather.LocationManager
@@ -151,6 +152,25 @@ object DeviceTools {
             }
             MusicService.playStation(station)
             success("Đang mở kênh ${station.name}")
+        })
+        .add(tool(
+            "self.podcast.play",
+            "Mở podcast trên loa: tập mới nhất của một chương trình, hoặc một tập theo tên. Dùng khi " +
+                "người dùng nói 'mở podcast ...', 'nghe podcast ...', 'đọc truyện đêm khuya', 'mở bản tin " +
+                "VnExpress'. Nghe đài trực tiếp thì dùng self.radio.play_station.\n" +
+                "Chương trình có sẵn: " + Podcasts.all().joinToString(", ") { it.shortName } +
+                ". Tên khác được tìm trong Apple Podcasts.\n" +
+                "Args:\n" +
+                "  show: tên chương trình (bắt buộc)\n" +
+                "  episode: từ khoá trong tên tập (tuỳ chọn); bỏ trống là tập mới nhất\n" +
+                "Return:\n" +
+                "  Tập được phát ngay sau khi trợ lý nói xong; chỉ cần báo ngắn gọn tên tập. " +
+                "Dừng bằng self.music.stop.",
+            arguments(JSONObject()
+                .put("show", JSONObject().put("type", "string"))
+                .put("episode", JSONObject().put("type", "string")), "show"),
+        ) { args ->
+            success("Đang mở podcast: " + MusicService.playPodcast(args.optString("show", ""), args.optString("episode", "")))
         })
         .add(tool(
             "self.network.get_ip_address",

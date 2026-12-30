@@ -18,6 +18,7 @@ object MusicService {
     /** Where the speaker's own web server listens; the radio stream is fetched through it. */
     private const val LOCAL = "http://127.0.0.1:8088"
     private const val RADIO_PREFIX = "radio:"
+    private const val USER_AGENT = "db-robot-r1"
 
     // The music server resolves a song through YouTube (yt-dlp) before it answers, hence the long read --
     // but shorter than the 30 s a xiaozhi server waits for a tool before giving up on it.
@@ -144,6 +145,46 @@ object MusicService {
         start(radioTrack(station))
     }
 
+    /**
+     * Queue a podcast: a show of the built-in list, else the first one Apple's directory finds.
+     * Starts at the newest episode, or at the newest whose title holds [episode].
+     * @return "episode - show".
+     * @throws IllegalStateException with a message fit to be read out when nothing can be played.
+     */
+    fun playPodcast(show: String, episode: String): String {
+        if (show.isBlank()) throw IllegalStateException("Thiếu tên podcast.")
+        val known = Podcasts.find(show)
+        val appleId = if (known != null) 0L else {
+            val found = ok(Podcasts.searchJson(show, USER_AGENT)).optJSONArray("results")?.optJSONObject(0)
+                ?: throw IllegalStateException("Không tìm thấy podcast \"$show\".")
+            found.optLong("apple_id")
+        }
+        val j = ok(Podcasts.episodesJson(known?.key, appleId, USER_AGENT))
+        val list = j.getJSONArray("episodes")
+        val tracks = (0 until list.length()).map { i ->
+            val e = list.getJSONObject(i)
+            val id = e.getString("video_id")
+            LocalMusicPlayer.Track(
+                id = id,
+                title = e.optString("title", ""),
+                artist = e.optString("artist", ""),
+                thumbnail = e.optString("thumbnail", ""),
+                duration = e.optString("duration", ""),
+                url = "$LOCAL/podcast/stream?t=${id.removePrefix(Podcasts.ID_PREFIX)}",
+            )
+        }
+        val index = Podcasts.pickEpisode(tracks.map { it.title }, episode)
+        if (index < 0) throw IllegalStateException("Không có tập nào tên \"$episode\" trong ${tracks.size} tập gần đây của ${tracks[0].artist}.")
+        start(tracks, index)
+        return "${tracks[index].title} - ${tracks[index].artist}"
+    }
+
+    private fun ok(json: String): org.json.JSONObject {
+        val j = org.json.JSONObject(json)
+        if (!j.optBoolean("ok")) throw IllegalStateException(j.optString("error", "Không mở được podcast."))
+        return j
+    }
+
     /** The track for a station, as both this object and the panel's play route build it. */
     fun radioTrack(station: RadioStations.Station) = LocalMusicPlayer.Track(
         id = RADIO_PREFIX + station.key,
@@ -161,8 +202,10 @@ object MusicService {
     fun stationOf(trackId: String): RadioStations.Station? =
         if (trackId.startsWith(RADIO_PREFIX)) RadioStations.byKey(trackId.removePrefix(RADIO_PREFIX)) else null
 
-    private fun start(track: LocalMusicPlayer.Track) {
-        if (VoiceDebugState.awake) LocalMusicPlayer.playWhenVoiceEnds(listOf(track), 0)
-        else LocalMusicPlayer.play(listOf(track), 0)
+    private fun start(track: LocalMusicPlayer.Track) = start(listOf(track), 0)
+
+    private fun start(tracks: List<LocalMusicPlayer.Track>, index: Int) {
+        if (VoiceDebugState.awake) LocalMusicPlayer.playWhenVoiceEnds(tracks, index)
+        else LocalMusicPlayer.play(tracks, index)
     }
 }

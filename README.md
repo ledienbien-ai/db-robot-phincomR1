@@ -262,6 +262,7 @@ những thiết bị đó dùng được ngay với loa.
 | "Âm lượng đang bao nhiêu?" | `self.get_device_status` | — |
 | "Mở VOV1", "mở kênh giao thông" | `self.radio.play_station` | `station_name` |
 | "Có những kênh radio nào?" | `self.radio.get_stations` | — |
+| "Mở podcast VnExpress", "mở podcast Have A Sip tập …" | `self.podcast.play` | `show`, `episode` (tuỳ chọn) |
 | "Mấy giờ rồi?" | `self.get_local_time` | — |
 | "Thời tiết hôm nay?" | `self.get_weather` | `city` (tuỳ chọn) |
 | "Địa chỉ IP của bạn là gì?" | `self.network.get_ip_address` | — |
