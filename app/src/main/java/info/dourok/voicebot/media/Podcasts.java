@@ -113,6 +113,39 @@ public final class Podcasts {
         return null;
     }
 
+    /**
+     * The built-in show somebody asked for by name, or null. The longest name wins, so "Thời sự
+     * VOV" is not taken for a shorter name it happens to contain.
+     */
+    public static Show find(String said) {
+        String n = RadioStations.normalise(said == null ? "" : said);
+        if (n.length() < 3) return null;
+        Show best = null;
+        int length = 0;
+        for (Show s : SHOWS) {
+            for (String name : new String[]{s.name, s.shortName, s.key}) {
+                String k = RadioStations.normalise(name);
+                if (k.equals(n)) return s;
+                if (k.length() > length && (n.contains(k) || (n.length() >= 5 && k.contains(n)))) {
+                    best = s;
+                    length = k.length();
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Which of an episode list (newest first) was asked for: 0, the newest, when nothing was; the
+     * first title holding the words; -1 when no title does.
+     */
+    static int pickEpisode(List<String> titles, String wanted) {
+        String n = RadioStations.normalise(wanted == null ? "" : wanted);
+        if (n.isEmpty()) return 0;
+        for (int i = 0; i < titles.size(); i++) if (RadioStations.normalise(titles.get(i)).contains(n)) return i;
+        return -1;
+    }
+
     // ── Apple's directory ───────────────────────────────────────────────────────────
 
     private static final class Lookup {
