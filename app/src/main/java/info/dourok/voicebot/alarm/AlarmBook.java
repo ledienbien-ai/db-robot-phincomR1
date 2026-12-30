@@ -266,6 +266,62 @@ public final class AlarmBook {
         return b.toString();
     }
 
+    /**
+     * Repeat days as the assistant writes them: "" or "once" (0), "daily", "weekdays", "weekend", or
+     * a list such as "T2,T4,CN". -1 when any part is not a day, so a slip is asked about, not guessed.
+     */
+    public static int parseDays(String text) {
+        String s = text == null ? "" : text.trim().toLowerCase(Locale.US);
+        if (s.isEmpty() || s.equals("once")) return 0;
+        if (s.equals("daily")) return 0x7f;
+        if (s.equals("weekdays")) return 0x1f;
+        if (s.equals("weekend")) return 0x60;
+        int days = 0;
+        for (String part : s.split("[,;\\s]+")) {
+            int bit = -1;
+            for (int i = 0; i < 7; i++) if (DAY_SHORT[i].toLowerCase(Locale.US).equals(part)) bit = i;
+            if (bit < 0) return -1;
+            days |= 1 << bit;
+        }
+        return days;
+    }
+
+    /** Ids of alarms made by voice start with this; see {@link #withVoiceAlarm}. */
+    static final String VOICE_ID = "v";
+
+    /**
+     * The list with an alarm asked for by voice: the one already at that time and on those days is
+     * switched back on, otherwise a new one is added. Voice-made alarms that have rung their one
+     * time are cleared out, or a daily "gọi tôi dậy lúc…" would fill the list in two weeks.
+     *
+     * @return null when the list is full
+     */
+    public static List<Alarm> withVoiceAlarm(List<Alarm> alarms, int hour, int minute, int days, String label, String id) {
+        List<Alarm> out = new ArrayList<Alarm>();
+        boolean found = false;
+        String text = label == null ? "" : label.trim();
+        if (text.length() > 40) text = text.substring(0, 40);
+        for (Alarm a : alarms) {
+            if (!found && a.hour == hour && a.minute == minute && a.days == (days & 0x7f)) {
+                found = true;
+                out.add(new Alarm(a.id, true, hour, minute, days, a.sound, text.isEmpty() ? a.label : text));
+            } else if (a.enabled || !a.once() || !a.id.startsWith(VOICE_ID)) {
+                out.add(a);
+            }
+        }
+        if (found) return out;
+        if (out.size() >= MAX_ALARMS) return null;
+        out.add(new Alarm(id, true, hour, minute, days, DEFAULT_SOUND, text));
+        return out;
+    }
+
+    /** "06:30" */
+    public static String clockText(long at, TimeZone zone) {
+        Calendar c = Calendar.getInstance(zone);
+        c.setTimeInMillis(at);
+        return String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
+    }
+
     /** "06:30 thứ Hai, 19/10" */
     public static String whenText(long at, TimeZone zone) {
         Calendar c = Calendar.getInstance(zone);

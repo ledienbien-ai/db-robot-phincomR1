@@ -73,6 +73,11 @@
             android:name=".alarm.AlarmReceiver"
             android:enabled="true"
             android:exported="false" />
+        <!-- Timers set by voice. See alarm/TimerScheduler. -->
+        <receiver
+            android:name=".alarm.TimerReceiver"
+            android:enabled="true"
+            android:exported="false" />
     </application>
 
 </manifest>

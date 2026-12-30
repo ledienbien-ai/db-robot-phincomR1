@@ -1,0 +1,45 @@
+package info.dourok.voicebot.alarm
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VoiceAlarmRulesTest {
+    private fun alarm(id: String, on: Boolean, h: Int, days: Int, label: String = "") =
+        AlarmBook.Alarm(id, on, h, 0, days, null, label)
+
+    @Test
+    fun `reads repeat days and refuses anything else`() {
+        assertEquals(0, AlarmBook.parseDays(""))
+        assertEquals(0, AlarmBook.parseDays("once"))
+        assertEquals(0x7f, AlarmBook.parseDays("Daily"))
+        assertEquals(0x1f, AlarmBook.parseDays("weekdays"))
+        assertEquals(0b1000101, AlarmBook.parseDays("T2, T4,CN"))
+        assertEquals(-1, AlarmBook.parseDays("T2,T9"))
+    }
+
+    @Test
+    fun `switches the same alarm back on instead of adding a twin`() {
+        val list = listOf(alarm("a1", false, 6, 0x1f, "Đi học"))
+        val out = AlarmBook.withVoiceAlarm(list, 6, 0, 0x1f, "", "v1")
+        assertEquals(1, out.size)
+        assertTrue(out[0].enabled)
+        assertEquals("a1", out[0].id)
+        assertEquals("Đi học", out[0].label)
+    }
+
+    @Test
+    fun `clears spent voice alarms but never the owner's own`() {
+        val list = listOf(alarm("v1", false, 5, 0), alarm("a1", false, 5, 0), alarm("v2", false, 7, 0x7f), alarm("v3", true, 8, 0))
+        val out = AlarmBook.withVoiceAlarm(list, 6, 0, 0, "Họp", "v9")
+        assertEquals(listOf("a1", "v2", "v3", "v9"), out.map { it.id })
+        assertEquals("Họp", out.last().label)
+    }
+
+    @Test
+    fun `refuses when the list is full`() {
+        val full = (1..AlarmBook.MAX_ALARMS).map { alarm("a$it", true, it, 0) }
+        assertNull(AlarmBook.withVoiceAlarm(full, 23, 0, 0, "", "v1"))
+    }
+}

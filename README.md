@@ -259,6 +259,12 @@ những thiết bị đó dùng được ngay với loa.
 | "Mở video …", "xem phim hoạt hình …" | `self.video.play` | `query` |
 | "Dừng nhạc", "tắt radio", "tắt video" | `self.music.stop` | — |
 | "Tăng/giảm âm lượng", "âm lượng 50" | `self.audio_speaker.set_volume` | `volume` 0–100 |
+| "30 phút nữa tắt nhạc", "bỏ hẹn giờ tắt nhạc" | `self.music.sleep_timer` | `minutes` (0 = bỏ hẹn) |
+| "Báo thức 6 giờ sáng mai", "3 giờ chiều nhắc tôi gọi cho mẹ" | `self.alarm.set` | `time` HH:mm, `days`, `date`, `label` (tuỳ chọn) |
+| "Hẹn 10 phút luộc trứng" | `self.timer.set` | `hours`, `minutes`, `seconds`, `label` (tuỳ chọn) |
+| "Có báo thức nào không?", "còn bao lâu nữa?" | `self.alarm.list` | — |
+| "Bỏ báo thức 6 giờ" | `self.alarm.cancel` | `id` hoặc `all` |
+| "Tắt chuông" (khi đang trò chuyện) | `self.alarm.stop_ringing` | — |
 | "Âm lượng đang bao nhiêu?" | `self.get_device_status` | — |
 | "Mở VOV1", "mở kênh giao thông" | `self.radio.play_station` | `station_name` |
 | "Có những kênh radio nào?" | `self.radio.get_stations` | — |
@@ -431,6 +437,10 @@ Thẻ **Báo thức** trong tab System:
 - **Tắt**: bấm nút trên đỉnh loa, hoặc thanh **Tắt báo thức** hiện ở đầu trang điều khiển. Không ai
   tắt thì loa tự tắt sau 10 phút. Nhạc đang phát tạm dừng và phát tiếp sau đó; trong lúc báo, loa
   không nghe từ đánh thức.
+
+- **Bằng giọng nói**: "báo thức 6 giờ sáng mai", "hẹn 10 phút", "30 phút nữa tắt nhạc", "bỏ báo thức
+  6 giờ" (xem [Lệnh giọng nói](#lệnh-giọng-nói)). Hẹn giờ đang chạy hiện trong thẻ này, bấm ✕ để huỷ.
+  Đến giờ loa đổ chuông, không đọc lời nhắc. Huỷ một báo thức lặp lại bằng giọng nói chỉ tắt nó đi.
 
 Giờ báo theo múi giờ của thẻ **Vị trí & thời tiết**. Báo thức nằm trên loa (AlarmManager), không cần
 máy chủ hay Internet; sau khi mất điện, loa tự hẹn lại khi đồng hồ đã đúng giờ.

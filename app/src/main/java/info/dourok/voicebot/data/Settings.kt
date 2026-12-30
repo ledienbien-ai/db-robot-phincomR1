@@ -164,6 +164,10 @@ object Settings {
     var alarmsJson: String
         get() = prefs.getString("alarms", "[]")!!
         set(v) = prefs.edit().putString("alarms", v).apply()
+    /** Timers set by voice, as TimerBook JSON (alarm/TimerBook.java). */
+    var timersJson: String
+        get() = prefs.getString("timers", "[]")!!
+        set(v) = prefs.edit().putString("timers", v).apply()
     /** Speaker volume (0..100) while an alarm rings; the owner's own is put back afterwards. */
     var alarmVolume: Int
         get() = prefs.getInt("alarm_volume", 70)

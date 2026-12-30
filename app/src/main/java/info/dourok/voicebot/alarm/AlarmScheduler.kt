@@ -33,6 +33,7 @@ object AlarmScheduler {
     }
 
     fun reschedule(context: Context) {
+        TimerScheduler.reschedule(context)
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(pendingIntent(context, 0L))
         if (!NewsSchedule.clockIsTrustworthy(System.currentTimeMillis())) {
