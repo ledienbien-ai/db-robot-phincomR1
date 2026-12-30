@@ -9,6 +9,9 @@ object DeviceActions {
     /** Set the speaker volume, 0..100. */
     @Volatile var setVolume: ((Int) -> Unit)? = null
 
+    /** The application context, for tools that set alarms. */
+    @Volatile var appContext: android.content.Context? = null
+
     /** Current speaker volume, 0..100. */
     @Volatile var getVolume: (() -> Int)? = null
 }

@@ -1,5 +1,7 @@
 package info.dourok.voicebot.mcp
 
+import info.dourok.voicebot.alarm.AlarmRinger
+import info.dourok.voicebot.alarm.VoiceAlarms
 import info.dourok.voicebot.data.Settings
 import info.dourok.voicebot.ha.HaActions
 import info.dourok.voicebot.ha.HomeTools
@@ -121,6 +123,94 @@ object DeviceTools {
                 "Loa Phicomm R1 không có màn hình nên không có chế độ hiển thị. Quang phổ nhạc " +
                     "xem được trên trang điều khiển của loa, tab Media."
             ).toString()
+        })
+        .add(tool(
+            "self.music.sleep_timer",
+            "Hẹn giờ TẮT NHẠC (radio, podcast, video) sau một số phút. LUÔN gọi công cụ này khi người dùng " +
+                "nói '30 phút nữa tắt nhạc', '1 phút nữa tắt nhạc giúp tôi', 'hẹn giờ tắt nhạc', 'nghe 1 " +
+                "tiếng rồi tắt'. Bạn KHÔNG tự đếm giờ được: chưa gọi công cụ thì nhạc sẽ không tắt, tuyệt " +
+                "đối không nói 'đã ghi nhận', 'sẽ tắt'. Tắt ngay thì dùng self.music.stop. Mỗi lúc chỉ có " +
+                "một hẹn tắt nhạc, hẹn mới thay hẹn cũ.\n" +
+                "Args:\n  minutes: số phút nữa thì tắt (1-1440); 0 để bỏ hẹn tắt nhạc.\n" +
+                "Stops the music after a number of minutes (sleep timer); 0 cancels it.",
+            arguments(JSONObject().put(
+                "minutes", JSONObject().put("type", "integer").put("minimum", 0).put("maximum", 1440)
+            ), "minutes"),
+        ) { args -> success(VoiceAlarms.stopMusicIn(args.getInt("minutes"))) })
+        .add(tool(
+            "self.alarm.set",
+            "Đặt báo thức hoặc LỜI NHẮC trên loa vào một giờ cụ thể. LUÔN gọi công cụ này khi người dùng " +
+                "bảo báo thức, gọi dậy, nhắc: 'báo thức 6 giờ sáng mai', 'gọi tôi dậy lúc 5 rưỡi mỗi ngày', " +
+                "'nhắc tôi gọi cho mẹ lúc 7 giờ tối thứ Bảy'. Bạn KHÔNG tự nhớ hay tự nhắc được: chưa gọi công " +
+                "cụ thì chưa có lời nhắc nào, tuyệt đối không nói 'đã ghi nhận', 'đã đặt'. Hẹn sau một KHOẢNG " +
+                "thời gian ('10 phút nữa') thì dùng self.timer.set. Đến giờ loa đổ chuông, không đọc lời " +
+                "nhắc. Đọc lại giờ và ngày trong kết quả cho người dùng.\n" +
+                "Args:\n" +
+                "  time: giờ 24h dạng HH:mm ('5 rưỡi chiều' = 17:30). Không rõ sáng hay chiều thì hỏi lại.\n" +
+                "  days: lặp lại: once (mặc định, một lần), daily, weekdays (T2-T6), weekend, hoặc danh sách " +
+                "như 'T2,T4,CN'.\n" +
+                "  date: ngày của báo thức một lần: today, tomorrow, thứ trong tuần (T2, T3, T4, T5, T6, T7, " +
+                "CN = ngày đó sắp tới) hoặc dd/mm/yyyy. Loa tự tính, không cần tra hôm nay là ngày mấy. Bỏ " +
+                "trống là lần tới của giờ đó.\n" +
+                "  label: nội dung nhắc, ngắn gọn (tuỳ chọn).\n" +
+                "Sets an alarm or reminder at a time of day on the speaker.",
+            arguments(
+                JSONObject()
+                    .put("time", JSONObject().put("type", "string"))
+                    .put("days", JSONObject().put("type", "string"))
+                    .put("date", JSONObject().put("type", "string"))
+                    .put("label", JSONObject().put("type", "string")),
+                "time",
+            ),
+        ) { args ->
+            success(VoiceAlarms.setAlarm(
+                args.optString("time", ""), args.optString("days", ""), args.optString("date", ""), args.optString("label", ""),
+            ))
+        })
+        .add(tool(
+            "self.timer.set",
+            "Hẹn giờ đếm ngược trên loa, hết giờ thì đổ chuông. LUÔN gọi công cụ này khi người dùng nói 'hẹn " +
+                "10 phút', '5 phút nữa nhắc tôi tắt bếp', 'đếm ngược 90 giây'; bạn không tự đếm giờ được, " +
+                "chưa gọi thì không nói là đã hẹn. Hẹn TẮT NHẠC thì dùng self.music.sleep_timer.\n" +
+                "Args:\n  hours, minutes, seconds: khoảng thời gian, cộng lại; tối đa 24 giờ.\n" +
+                "  label: việc cần nhắc (tuỳ chọn).\n" +
+                "Starts a countdown timer that rings on the speaker.",
+            arguments(
+                JSONObject()
+                    .put("hours", JSONObject().put("type", "integer").put("minimum", 0))
+                    .put("minutes", JSONObject().put("type", "integer").put("minimum", 0))
+                    .put("seconds", JSONObject().put("type", "integer").put("minimum", 0))
+                    .put("label", JSONObject().put("type", "string"))
+            ),
+        ) { args ->
+            val seconds = args.optLong("hours", 0) * 3600 + args.optLong("minutes", 0) * 60 + args.optLong("seconds", 0)
+            success(VoiceAlarms.setTimer(seconds, args.optString("label", "")))
+        })
+        .add(tool(
+            "self.alarm.list",
+            "Liệt kê báo thức, lời nhắc và hẹn giờ đang có trên loa: giờ, ngày lặp, đang bật hay tắt, còn " +
+                "bao lâu, và id để huỷ. LUÔN gọi công cụ này rồi đọc kết quả khi người dùng hỏi có báo thức " +
+                "nào, đang đặt mấy giờ, còn bao nhiêu phút nữa; đừng bảo họ mở ứng dụng để xem. " +
+                "Lists the alarms and running timers with their ids.",
+            noArguments(),
+        ) { VoiceAlarms.list() })
+        .add(tool(
+            "self.alarm.cancel",
+            "Huỷ báo thức hoặc hẹn giờ. Gọi self.alarm.list trước để lấy id. Báo thức lặp lại chỉ bị tắt, " +
+                "vẫn còn trong trang điều khiển.\n" +
+                "Args:\n  id: id trong self.alarm.list, hoặc 'all' khi người dùng muốn bỏ TẤT CẢ.\n" +
+                "Cancels an alarm or timer by id.",
+            arguments(JSONObject().put("id", JSONObject().put("type", "string")), "id"),
+        ) { args -> success(VoiceAlarms.cancel(args.optString("id", "").trim())) })
+        .add(tool(
+            "self.alarm.stop_ringing",
+            "Tắt tiếng chuông báo thức hoặc hẹn giờ ĐANG kêu. Không huỷ các lần báo sau. " +
+                "Silences the alarm that is ringing now.",
+            noArguments(),
+        ) {
+            if (!AlarmRinger.isRinging) throw IllegalStateException("Không có chuông nào đang kêu.")
+            AlarmRinger.stop("tắt bằng giọng nói")
+            success("Đã tắt chuông.")
         })
         .add(tool(
             "self.radio.get_stations",

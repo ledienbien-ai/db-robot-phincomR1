@@ -71,6 +71,7 @@ class ControlServer @Inject constructor(
         // Lend the volume control to the assistant's tools (see DeviceActions for why).
         info.dourok.voicebot.mcp.DeviceActions.setVolume = { setVolume(it) }
         info.dourok.voicebot.mcp.DeviceActions.getVolume = { currentVolumePercent() }
+        info.dourok.voicebot.mcp.DeviceActions.appContext = context.applicationContext
         try {
             start(SOCKET_READ_TIMEOUT, false)
             Log.i(TAG, "control panel running on :$PORT")
@@ -301,6 +302,13 @@ class ControlServer @Inject constructor(
                 info.dourok.voicebot.alarm.AlarmRinger.stop("tắt từ trang điều khiển")
                 json("""{"ok":true}""")
             }
+            "/api/alarm/timer/cancel" -> json(
+                if (!sameOrigin(session)) FOREIGN_ORIGIN
+                else {
+                    info.dourok.voicebot.alarm.TimerScheduler.cancel(context, param(session, "id"))
+                    buildAlarmState()
+                }
+            )
             "/api/alarm/test" -> {
                 val sound = param(session, "sound").ifBlank { info.dourok.voicebot.alarm.AlarmBook.DEFAULT_SOUND }
                 info.dourok.voicebot.alarm.AlarmRinger.start(context, sound, "", "", testSeconds = 12)
@@ -1392,6 +1400,7 @@ class ControlServer @Inject constructor(
         val o = JSONObject()
             .put("ok", true)
             .put("alarms", info.dourok.voicebot.alarm.AlarmBook.toJsonArray(list))
+            .put("timers", info.dourok.voicebot.alarm.VoiceAlarms.timersJson())
             .put("sounds", sounds)
             .put("volume", Settings.alarmVolume)
             .put("max_alarms", info.dourok.voicebot.alarm.AlarmBook.MAX_ALARMS)

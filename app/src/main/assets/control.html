@@ -1071,6 +1071,7 @@ select:active,select:focus{box-shadow:0 0 0 4px var(--grad-dim);}
       <div class="ch"><span class="icon-badge ib-alarm"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="11" r="6.2"/><path d="M10 7.8V11l2.2 1.6M3.2 4.6l2.4-2M16.8 4.6l-2.4-2"/></svg></span><h2>Báo thức</h2><span style="flex:1"></span><button class="al-add" id="alarmAddBtn" onclick="alarmAdd()">+ Thêm</button></div>
       <div class="al-ring" id="alarmRingBox" hidden><span>⏰ Đang báo thức <b id="alarmRingText"></b></span><button onclick="alarmStop()">Tắt</button></div>
       <div id="alarmList"><div class="hint">Đang tải…</div></div>
+      <div class="al-sounds" id="alarmTimers"></div>
       <div class="hint al-next" id="alarmNext"></div>
       <div class="row"><label>Âm lượng báo</label><input type="range" id="alarmVol" min="10" max="100" step="5" aria-label="Âm lượng khi báo thức"><span class="val" id="alarmVolV">–</span></div>
       <div class="row rw"><label>Âm thanh</label><span class="ctl"><button class="btn rec" style="width:auto;flex:1;padding:10px" onclick="$('alarmFile').click()">Tải âm thanh lên…</button></span><input type="file" id="alarmFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" hidden onchange="alarmUpload(this)"></div>
@@ -2548,6 +2549,7 @@ function alarmRender(){
       ${i===alarmEdit?alarmEditor():''}
     </div>`).join('')+(alarmEdit===list.length?`<div class="al-item">${alarmEditor()}</div>`:'')
     :(alarmEdit===0?`<div class="al-item">${alarmEditor()}</div>`:'<div class="hint">Chưa có báo thức nào. Bấm “+ Thêm”.</div>');
+  $('alarmTimers').innerHTML=(d.timers||[]).map(t=>`<span class="al-snd"><span title="${escq(t.when)}">${t.kind==='stop_music'?'Tắt nhạc':escq(t.label||'Hẹn giờ')} · ${escq(t.when)}</span><button onclick="alarmCancelTimer('${escq(t.id)}')" title="Huỷ hẹn giờ" aria-label="Huỷ hẹn giờ">✕</button></span>`).join('');
   $('alarmAddBtn').disabled=list.length>=(d.max_alarms||12);
   $('alarmNext').textContent=d.next?('Lần báo tiếp: '+d.next.text):(d.clock_ok===false?'Đồng hồ loa chưa đúng giờ — báo thức sẽ được hẹn khi loa lấy được giờ.':'');
   if(document.activeElement!==$('alarmVol')){$('alarmVol').value=d.volume;$('alarmVolV').textContent=d.volume+'%';}
@@ -2629,6 +2631,10 @@ $('alarmVol').oninput=e=>{
 async function alarmTest(sound){
   try{await fetch('/api/alarm/test?sound='+encodeURIComponent(sound||'default'),{method:'POST'});
     $('alarmStat').textContent='Loa đang phát thử “'+alarmSoundName(sound)+'” trong 12 giây.';}catch(e){}
+}
+async function alarmCancelTimer(id){
+  try{const j=await(await fetch('/api/alarm/timer/cancel?id='+encodeURIComponent(id),{method:'POST'})).json();
+    if(j.ok){alarmData=j;alarmRender();$('alarmStat').textContent='Đã huỷ hẹn giờ.';}}catch(e){}
 }
 async function alarmStop(){
   try{await fetch('/api/alarm/stop',{method:'POST'});}catch(e){}
