@@ -198,35 +198,35 @@ class DeviceInfoKtTest {
 
     @Test
     fun `fromJsonToDeviceInfo empty partition table`() {
-        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"mac_address":"00:11:22:33:44:55","uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertTrue(deviceInfo.partition_table.isEmpty())
     }
 
     @Test
     fun `fromJsonToDeviceInfo int min`() {
-        val json = """{"version":${Int.MIN_VALUE},"flash_size":8388608,"psram_size":4194304,"chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":${Int.MIN_VALUE},"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"mac_address":"00:11:22:33:44:55","uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertEquals(Int.MIN_VALUE, deviceInfo.version)
     }
 
     @Test
     fun `fromJsonToDeviceInfo int max`() {
-        val json = """{"version":${Int.MAX_VALUE},"flash_size":8388608,"psram_size":4194304,"chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":${Int.MAX_VALUE},"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"mac_address":"00:11:22:33:44:55","uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertEquals(Int.MAX_VALUE, deviceInfo.version)
     }
 
     @Test
     fun `fromJsonToDeviceInfo extra json key`() {
-        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"extra_key":"extra_value","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"mac_address":"00:11:22:33:44:55","uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","extra_key":"extra_value","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertNotNull(deviceInfo)
     }
 
     @Test
     fun `fromJsonToDeviceInfo empty board features`() {
-        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":[],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"mac_address":"00:11:22:33:44:55","uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":[],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertTrue(deviceInfo.board.features.isEmpty())
     }
@@ -234,7 +234,7 @@ class DeviceInfoKtTest {
     @Test
     fun `fromJsonToDeviceInfo string max length`() {
         val longString = "a".repeat(10000)
-        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"mac_address":"$longString","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
+        val json = """{"version":2,"flash_size":8388608,"psram_size":4194304,"minimum_free_heap_size":123456,"uuid":"00000000-0000-0000-0000-000000000000","chip_model_name":"esp32s3","mac_address":"$longString","chip_info":{"model":3,"cores":2,"revision":1,"features":5},"application":{"name":"sensor-hub","version":"1.3.0","compile_time":"2025-02-28T12:34:56Z","idf_version":"5.1-beta","elf_sha256":"dummy_sha256"},"partition_table":[{"label":"app","type":1,"subtype":2,"address":65536,"size":2097152}],"ota":{"label":"ota_1"},"board":{"name":"ESP32S3-DevKitM-1","revision":"v1.2","features":["WiFi","Bluetooth"],"manufacturer":"Espressif","serial_number":"ESP32S3-1234"}}"""
         val deviceInfo = fromJsonToDeviceInfo(json)
         assertEquals(longString, deviceInfo.mac_address)
     }
