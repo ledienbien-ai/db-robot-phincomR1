@@ -24,7 +24,7 @@ class RecorderAudioCapture(
         recorder = null
     }
 
-    override fun drainBuffered() {
-        recorder?.drainBuffered()
+    override fun discardBefore(time: Long) {
+        recorder?.discardBefore(time)
     }
 }

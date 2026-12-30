@@ -11,6 +11,8 @@ import android.util.Log
 import info.dourok.voicebot.data.Settings
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 
 class AudioRecorder(
@@ -34,7 +36,12 @@ class AudioRecorder(
     private var agc: AutomaticGainControl? = null
     private val frameSize = (sampleRate * frameSizeMs) / 1000
     private val frameBytes = frameSize * channels * 2 // 16-bit PCM
-    private val audioChannel = Channel<ByteArray>(capacity = 50)
+    private class Frame(val pcm: ByteArray, val capturedAt: Long)
+
+    // Six seconds: a slow connect must not cost the end of what is said meanwhile (a full channel
+    // refuses the newest frame).
+    private val audioChannel = Channel<Frame>(capacity = 100)
+    @Volatile private var discardBefore = 0L
 
 
     @SuppressLint("MissingPermission")
@@ -108,19 +115,17 @@ class AudioRecorder(
                     }
                     // Thu THÔ -> wake-detect nhận tín hiệu sạch. Gain cho STT làm ở SttAgc (sau khi
                     // tách nhánh STT trong VoiceAssistant), không boost ở đây nữa.
-                    audioChannel.trySend(buffer.copyOf(read)).isSuccess
+                    audioChannel.trySend(Frame(buffer.copyOf(read), System.currentTimeMillis())).isSuccess
                 }
             }
         }.start()
 
-        return audioChannel.receiveAsFlow()
+        return audioChannel.receiveAsFlow().filter { it.capturedAt >= discardBefore }.map { it.pcm }
     }
 
-    /** Discard whatever's queued (e.g. audio buffered while a connect was blocking the collector). */
-    fun drainBuffered() {
-        var dropped = 0
-        while (audioChannel.tryReceive().isSuccess) dropped++
-        if (dropped > 0) Log.i(TAG, "drainBuffered: dropped $dropped stale frame(s)")
+    /** Skip queued frames captured before [time] (epoch ms); later ones are still delivered. */
+    fun discardBefore(time: Long) {
+        discardBefore = time
     }
 
     fun stopRecording() {
