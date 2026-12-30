@@ -8,7 +8,7 @@ nâng khi cần. Đã làm trên loa thật ngày 21/10/2026: 3174 → 3318 → 
 - adb (`Android\Sdk\platform-tools`) và loa mở adb ở cổng 5555.
 - Các gói `incremental-ota-<build>.zip`, đăng ở release
   [`firmware-3448`](https://github.com/hoanglt1223/db-robot-phincomR1/releases/tag/firmware-3448)
-  của repo này (khoảng 80 MB, không nằm trong git: repo là fork nên GitHub không nhận Git LFS). Script
+  của fork hoanglt1223 (khoảng 80 MB, không nằm trong git). Script
   tự tải gói còn thiếu về `tools/firmware/packages` (thư mục bị gitignore). Gói là
   bản vá chính thức của Phicomm, được recovery kiểm chữ ký trước khi cài, nên gói sai bản sẽ bị từ chối
   chứ không cài dở. md5 từng gói ở [`tools/firmware/manifest.txt`](../tools/firmware/manifest.txt).

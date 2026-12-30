@@ -4,7 +4,7 @@
 #   .\tools\firmware\upgrade-firmware.ps1 -Ip 192.168.1.224
 #
 # Packages are read from tools/firmware/packages; a missing one is downloaded from the
-# firmware-3448 release of this repo (see manifest.txt for sizes and md5).
+# firmware-3448 release of the hoanglt1223 fork (see manifest.txt for sizes and md5).
 param(
     [Parameter(Mandatory = $true)][string]$Ip,
     [string]$PackageDir = (Join-Path $PSScriptRoot "packages")

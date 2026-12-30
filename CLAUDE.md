@@ -402,7 +402,7 @@ nhất còn lại.
 Trên firmware Phicomm 3448, mọi lệnh adb shell **bắt đầu bằng `pm`** trả `error: closed`, kể cả
 `pm path`, trong khi `am`, `dumpsys`, `ls` vẫn chạy. Gọi thẳng cái mà `/system/bin/pm` gọi thì được:
 `export CLASSPATH=/system/framework/pm.jar; app_process /system/bin com.android.commands.pm.Pm install -r ...`.
-Không có shell 8080 trên loa này, nên cài APK bằng [`tools/install-apk.ps1`](tools/install-apk.ps1)
+Loa đã đo không có shell 8080, nên cài APK bằng [`tools/install-apk.ps1`](tools/install-apk.ps1)
 (build + push + cài theo cách trên). Nâng firmware và đổi ngôn ngữ hệ thống: [docs/firmware-upgrade.md](docs/firmware-upgrade.md).
 
 

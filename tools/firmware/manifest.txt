@@ -1,4 +1,4 @@
-# Phicomm R1 incremental OTA packages (official, signed by Phicomm). Files are assets of the firmware-3448 release of this repo.
+# Phicomm R1 incremental OTA packages (official, signed by Phicomm). Files are assets of the firmware-3448 release of github.com/hoanglt1223/db-robot-phincomR1.
 # file  from -> to  bytes  md5
 incremental-ota-3119.zip  3119 -> 3166  22477778  0ec426e340ef02bfce99e283b25fe269
 incremental-ota-3166.zip  3166 -> 3331  10198921  499dc5acb52f06c439dbfbc448214d05
