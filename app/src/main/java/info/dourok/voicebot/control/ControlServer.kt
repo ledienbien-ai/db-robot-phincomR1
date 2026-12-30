@@ -293,6 +293,9 @@ class ControlServer @Inject constructor(
             "/api/chat/bg/clear" -> json(ChatBackground.clear(context.filesDir))
             // Internet radio: the station list for the panel, play by key, and the relay the
             // on-device player reads the stream through (see MusicService.radioTrack).
+            // The owner's settings as a file, and back (data/SettingsBackup). No secrets in it.
+            "/api/backup/export" -> if (sameOrigin(session)) serveBackup() else json(FOREIGN_ORIGIN)
+            "/api/backup/import" -> json(if (sameOrigin(session)) handleBackupImport(bodyOf(session)) else FOREIGN_ORIGIN)
             // Alarms (tab System → Báo thức): the list and the next ring, saving it, the sounds the
             // owner uploads, a short test, and switching off one that rings. See alarm/*.
             "/api/alarm/state" -> json(buildAlarmState())
@@ -1383,6 +1386,35 @@ class ControlServer @Inject constructor(
         info.dourok.voicebot.link.GroupSync.save(j.optBoolean("sync", Settings.groupSync), list)
         AppLog.i(if (Settings.groupSync && list.isNotEmpty()) "Nhóm loa: phát cùng ${list.size} loa" else "Nhóm loa: tắt phát cùng")
         return buildGroupState()
+    }
+
+    private fun serveBackup(): Response {
+        val now = java.util.Date()
+        val created = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", java.util.Locale.US).format(now)
+        val day = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(now)
+        val body = info.dourok.voicebot.data.SettingsBackup.export(Settings.stored(), appVersion, created)
+        return newFixedLengthResponse(Response.Status.OK, "application/json; charset=utf-8", body).apply {
+            addHeader("Content-Disposition", "attachment; filename=\"db-robot-r1-$day.json\"")
+            addHeader("Cache-Control", "no-store")
+        }
+    }
+
+    /** Store a backup and restart the app: engine, microphone and player are opened once, at start. */
+    private fun handleBackupImport(body: String): String {
+        val r = try {
+            info.dourok.voicebot.data.SettingsBackup.read(body, Settings.mcpServers)
+        } catch (e: IllegalArgumentException) {
+            return """{"ok":false,"error":${JSONObject.quote(e.message ?: "Bản sao lưu không đọc được.")}}"""
+        }
+        if (!Settings.restore(r.values)) return """{"ok":false,"error":"Loa không lưu được cài đặt."}"""
+        try {
+            info.dourok.voicebot.news.NewsAlarmScheduler.reschedule(context)
+        } catch (e: Exception) {
+            AppLog.w("Chưa hẹn lại giờ bản tin: ${e.message}")
+        }
+        AppLog.i("Đã khôi phục ${r.values.size} cài đặt từ bản sao lưu -> khởi động lại")
+        scheduleRestart()
+        return JSONObject().put("ok", true).put("restored", r.values.size).put("refused", JSONArray(r.refused)).toString()
     }
 
     private fun buildAlarmState(): String {

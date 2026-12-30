@@ -15,6 +15,23 @@ object Settings {
         prefs = context.getSharedPreferences("voicebot_settings", Context.MODE_PRIVATE)
     }
 
+    /** Everything stored, as it is stored. Holds secrets: goes out only through SettingsBackup. */
+    fun stored(): Map<String, *> = prefs.all
+
+    /** Store values already checked by SettingsBackup, all at once and before returning. */
+    fun restore(values: Map<String, Any>): Boolean {
+        val e = prefs.edit()
+        values.forEach { (k, v) ->
+            when (v) {
+                is String -> e.putString(k, v)
+                is Boolean -> e.putBoolean(k, v)
+                is Int -> e.putInt(k, v)
+                is Float -> e.putFloat(k, v)
+            }
+        }
+        return e.commit()
+    }
+
     var wakeSensitivity: String
         get() = prefs.getString("wake_sensitivity", AppConfig.WAKE_SENSITIVITY)!!
         set(v) = prefs.edit().putString("wake_sensitivity", v).apply()

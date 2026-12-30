@@ -1211,6 +1211,13 @@ select:active,select:focus{box-shadow:0 0 0 4px var(--grad-dim);}
       <div class="hint">Loa tự kiểm tra bản mới vài giờ một lần. Bấm Cập nhật ngay để tải và cài; loa tự khởi động lại ứng dụng sau khoảng 2–3 phút, mọi cài đặt được giữ nguyên. Bật Tự động cập nhật thì loa tự cài khi đang rảnh (không trò chuyện, không phát nhạc).</div>
     </div>
 
+    <div class="card" id="cardBackup">
+      <div class="ch"><span class="icon-badge ib-sys"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h9.5L17 7v9.5H4z"/><path d="M7 3.5V8h5V3.5M7 16.5V12h7v4.5"/></svg></span><h2>Sao lưu cài đặt</h2></div>
+      <div class="row" style="gap:8px"><button class="btn rec" style="flex:1;width:auto" onclick="location.href='/api/backup/export'">Tải bản sao lưu</button><button class="btn rec" style="flex:1;width:auto" onclick="$('backupFile').click()">Khôi phục…</button><input type="file" id="backupFile" accept=".json,application/json" hidden onchange="backupRestore(this)"></div>
+      <div class="hint" id="backupStat"></div>
+      <div class="hint">Lưu cài đặt của loa thành một tệp để dùng lại sau khi cài lại ứng dụng hoặc cho loa khác.<details><summary>Chi tiết</summary><p>Tệp <b>không chứa</b> token Home Assistant, khoá API của LLM và token máy chủ MCP: khôi phục xong trên loa mới thì nhập lại. Loa đang có sẵn token thì vẫn giữ. Tệp âm thanh báo thức, ảnh nền chat và mật khẩu Wi-Fi cũng không nằm trong bản sao lưu.</p><p>Khôi phục xong, ứng dụng tự khởi động lại.</p></details></div>
+    </div>
+
     <div class="card">
       <div class="ch"><span class="icon-badge ib-sys"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6a7 7 0 10.8 6"/><path d="M16 2.5v4h-4"/></svg></span><h2>Ứng dụng</h2></div>
       <button class="btn warn" onclick="restart()"><span class="btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 3.5V9h-5.5"/></svg></span>Restart app</button>
@@ -1333,6 +1340,20 @@ const SVG_DOT='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="
 const SVG_STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
 const ICO=svg=>'<span class="btn-ico">'+svg+'</span>';
 const set=(k,v)=>fetch(`/api/set?key=${k}&value=${encodeURIComponent(v)}`,{method:'POST'});
+async function backupRestore(input){
+  const f=input.files&&input.files[0];input.value='';
+  if(!f)return;
+  const st=$('backupStat');
+  if(f.size>500000){st.textContent='✗ Tệp quá lớn, không phải bản sao lưu cài đặt.';return;}
+  if(!confirm('Khôi phục cài đặt từ “'+f.name+'”? Cài đặt hiện tại sẽ bị thay và ứng dụng khởi động lại.'))return;
+  st.textContent='Đang khôi phục…';
+  try{
+    const j=await(await fetch('/api/backup/import',{method:'POST',body:await f.text()})).json();
+    if(!j.ok)throw new Error(j.error||'Không khôi phục được.');
+    st.textContent='Đã khôi phục '+j.restored+' cài đặt.'+(j.refused.length?' Bỏ qua mục không hợp lệ: '+j.refused.join(', ')+'.':'')+' Loa đang khởi động lại, trang tự tải lại sau vài giây…';
+    setTimeout(()=>location.reload(),12000);
+  }catch(e){st.textContent='✗ '+e.message;}
+}
 function restart(){if(confirm('Restart app?'))fetch('/api/restart',{method:'POST'});}
 function tab(t){['set','setup','media'].forEach(x=>{$('p'+x).classList.toggle('on',x===t);$('t'+x).classList.toggle('on',x===t);});
   try{localStorage.setItem('r1-tab',t);}catch(e){}
