@@ -126,9 +126,11 @@ object DeviceTools {
         })
         .add(tool(
             "self.music.sleep_timer",
-            "Hẹn giờ tắt nhạc, radio, podcast hoặc video đang phát trên loa. Dùng khi người dùng nói " +
-                "'30 phút nữa tắt nhạc', 'hẹn giờ tắt nhạc', 'nghe 1 tiếng rồi tắt'. Mỗi lúc chỉ có một " +
-                "hẹn tắt nhạc, hẹn mới thay hẹn cũ.\n" +
+            "Hẹn giờ TẮT NHẠC (radio, podcast, video) sau một số phút. LUÔN gọi công cụ này khi người dùng " +
+                "nói '30 phút nữa tắt nhạc', '1 phút nữa tắt nhạc giúp tôi', 'hẹn giờ tắt nhạc', 'nghe 1 " +
+                "tiếng rồi tắt'. Bạn KHÔNG tự đếm giờ được: chưa gọi công cụ thì nhạc sẽ không tắt, tuyệt " +
+                "đối không nói 'đã ghi nhận', 'sẽ tắt'. Tắt ngay thì dùng self.music.stop. Mỗi lúc chỉ có " +
+                "một hẹn tắt nhạc, hẹn mới thay hẹn cũ.\n" +
                 "Args:\n  minutes: số phút nữa thì tắt (1-1440); 0 để bỏ hẹn tắt nhạc.\n" +
                 "Stops the music after a number of minutes (sleep timer); 0 cancels it.",
             arguments(JSONObject().put(
@@ -167,8 +169,9 @@ object DeviceTools {
         })
         .add(tool(
             "self.timer.set",
-            "Hẹn giờ đếm ngược trên loa, hết giờ thì đổ chuông: 'hẹn 10 phút', '5 phút nữa nhắc tôi tắt " +
-                "bếp', 'đếm ngược 90 giây'. Hẹn TẮT NHẠC thì dùng self.music.sleep_timer.\n" +
+            "Hẹn giờ đếm ngược trên loa, hết giờ thì đổ chuông. LUÔN gọi công cụ này khi người dùng nói 'hẹn " +
+                "10 phút', '5 phút nữa nhắc tôi tắt bếp', 'đếm ngược 90 giây'; bạn không tự đếm giờ được, " +
+                "chưa gọi thì không nói là đã hẹn. Hẹn TẮT NHẠC thì dùng self.music.sleep_timer.\n" +
                 "Args:\n  hours, minutes, seconds: khoảng thời gian, cộng lại; tối đa 24 giờ.\n" +
                 "  label: việc cần nhắc (tuỳ chọn).\n" +
                 "Starts a countdown timer that rings on the speaker.",
