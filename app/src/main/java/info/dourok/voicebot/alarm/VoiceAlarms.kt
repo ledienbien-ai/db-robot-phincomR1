@@ -30,8 +30,8 @@ object VoiceAlarms {
         val now = System.currentTimeMillis()
         if (date.isNotBlank()) {
             if (mask != 0) throw IllegalArgumentException("Chỉ chọn một trong hai: ngày cụ thể hoặc ngày lặp lại.")
-            val today = LunarAnswers.today(zone, now)
-            val at = instant(LunarAnswers.parseDate(date, today), hm, zone)
+            var at = AlarmBook.atDayWord(date, hm[0], hm[1], now, zone)
+            if (at < 0) at = instant(LunarAnswers.parseDate(date, LunarAnswers.today(zone, now)), hm, zone)
             if (at <= now) throw IllegalArgumentException("Thời điểm đó đã qua.")
             if (at - now > MAX_AHEAD_MS) throw IllegalArgumentException("Chỉ hẹn trước được tối đa một năm.")
             // An alarm without days rings at its next occurrence; any later date needs a timer.

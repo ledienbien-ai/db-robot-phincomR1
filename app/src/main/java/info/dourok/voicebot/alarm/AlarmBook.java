@@ -286,6 +286,32 @@ public final class AlarmBook {
         return days;
     }
 
+    /**
+     * The instant meant by a day in words and a time: "today", "tomorrow", or a weekday ("T7"),
+     * which is the next one whose time is still to come. -1 when {@code day} is none of these.
+     * Worked out here because a model that must first look up today's date tends to skip the call.
+     */
+    public static long atDayWord(String day, int hour, int minute, long now, TimeZone zone) {
+        String s = day == null ? "" : day.trim().toLowerCase(Locale.US);
+        Calendar c = Calendar.getInstance(zone);
+        c.setTimeInMillis(now);
+        c.set(Calendar.HOUR_OF_DAY, hour);
+        c.set(Calendar.MINUTE, minute);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        if (s.equals("today")) return c.getTimeInMillis();
+        if (s.equals("tomorrow")) {
+            c.add(Calendar.DAY_OF_YEAR, 1);
+            return c.getTimeInMillis();
+        }
+        for (int i = 0; i < 7; i++) {
+            if (!DAY_SHORT[i].toLowerCase(Locale.US).equals(s)) continue;
+            while (weekday(c) != i || c.getTimeInMillis() <= now) c.add(Calendar.DAY_OF_YEAR, 1);
+            return c.getTimeInMillis();
+        }
+        return -1;
+    }
+
     /** Ids of alarms made by voice start with this; see {@link #withVoiceAlarm}. */
     static final String VOICE_ID = "v";
 

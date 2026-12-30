@@ -42,4 +42,18 @@ class VoiceAlarmRulesTest {
         val full = (1..AlarmBook.MAX_ALARMS).map { alarm("a$it", true, it, 0) }
         assertNull(AlarmBook.withVoiceAlarm(full, 23, 0, 0, "", "v1"))
     }
+
+    @Test
+    fun `works out the day from a word`() {
+        val zone = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        val now = 1798621200000L // 16:00 Wednesday 30/12/2026
+        fun at(day: String, h: Int) = AlarmBook.atDayWord(day, h, 0, now, zone).let { if (it < 0) "" else AlarmBook.whenText(it, zone) }
+        assertEquals("19:00 thứ Tư, 30/12", at("today", 19))
+        assertEquals("06:00 thứ Năm, 31/12", at("tomorrow", 6))
+        assertEquals("19:00 thứ Bảy, 2/1", at("T7", 19))
+        assertEquals("19:00 Chủ nhật, 3/1", at("cn", 19))
+        assertEquals("19:00 thứ Tư, 30/12", at("T4", 19))
+        assertEquals("06:00 thứ Tư, 6/1", at("T4", 6))
+        assertEquals("", at("02/01/2027", 19))
+    }
 }

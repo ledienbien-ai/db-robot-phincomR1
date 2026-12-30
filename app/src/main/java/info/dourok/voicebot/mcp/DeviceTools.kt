@@ -137,16 +137,19 @@ object DeviceTools {
         ) { args -> success(VoiceAlarms.stopMusicIn(args.getInt("minutes"))) })
         .add(tool(
             "self.alarm.set",
-            "Đặt báo thức hoặc lời nhắc trên loa vào một GIỜ cụ thể: 'báo thức 6 giờ sáng mai', 'gọi tôi " +
-                "dậy lúc 5 rưỡi mỗi ngày', '3 giờ chiều nhắc tôi gọi cho mẹ'. Hẹn sau một KHOẢNG thời gian " +
-                "('10 phút nữa') thì dùng self.timer.set. Đến giờ loa đổ chuông, không đọc lời nhắc. " +
-                "Không nói là đã đặt nếu chưa gọi công cụ; đọc lại giờ và ngày trong kết quả cho người dùng.\n" +
+            "Đặt báo thức hoặc LỜI NHẮC trên loa vào một giờ cụ thể. LUÔN gọi công cụ này khi người dùng " +
+                "bảo báo thức, gọi dậy, nhắc: 'báo thức 6 giờ sáng mai', 'gọi tôi dậy lúc 5 rưỡi mỗi ngày', " +
+                "'nhắc tôi gọi cho mẹ lúc 7 giờ tối thứ Bảy'. Bạn KHÔNG tự nhớ hay tự nhắc được: chưa gọi công " +
+                "cụ thì chưa có lời nhắc nào, tuyệt đối không nói 'đã ghi nhận', 'đã đặt'. Hẹn sau một KHOẢNG " +
+                "thời gian ('10 phút nữa') thì dùng self.timer.set. Đến giờ loa đổ chuông, không đọc lời " +
+                "nhắc. Đọc lại giờ và ngày trong kết quả cho người dùng.\n" +
                 "Args:\n" +
                 "  time: giờ 24h dạng HH:mm ('5 rưỡi chiều' = 17:30). Không rõ sáng hay chiều thì hỏi lại.\n" +
                 "  days: lặp lại: once (mặc định, một lần), daily, weekdays (T2-T6), weekend, hoặc danh sách " +
                 "như 'T2,T4,CN'.\n" +
-                "  date: dd/mm/yyyy, chỉ dùng cho báo một lần khi người dùng nêu ngày ('ngày mai', 'thứ Bảy " +
-                "này'); gọi self.get_local_time để biết hôm nay. Bỏ trống là lần tới của giờ đó.\n" +
+                "  date: ngày của báo thức một lần: today, tomorrow, thứ trong tuần (T2, T3, T4, T5, T6, T7, " +
+                "CN = ngày đó sắp tới) hoặc dd/mm/yyyy. Loa tự tính, không cần tra hôm nay là ngày mấy. Bỏ " +
+                "trống là lần tới của giờ đó.\n" +
                 "  label: nội dung nhắc, ngắn gọn (tuỳ chọn).\n" +
                 "Sets an alarm or reminder at a time of day on the speaker.",
             arguments(
@@ -182,8 +185,9 @@ object DeviceTools {
         })
         .add(tool(
             "self.alarm.list",
-            "Liệt kê báo thức và hẹn giờ trên loa: giờ, ngày lặp, đang bật hay tắt, còn bao lâu, và id để " +
-                "huỷ. Dùng khi người dùng hỏi có báo thức nào, còn bao nhiêu phút nữa. " +
+            "Liệt kê báo thức, lời nhắc và hẹn giờ đang có trên loa: giờ, ngày lặp, đang bật hay tắt, còn " +
+                "bao lâu, và id để huỷ. LUÔN gọi công cụ này rồi đọc kết quả khi người dùng hỏi có báo thức " +
+                "nào, đang đặt mấy giờ, còn bao nhiêu phút nữa; đừng bảo họ mở ứng dụng để xem. " +
                 "Lists the alarms and running timers with their ids.",
             noArguments(),
         ) { VoiceAlarms.list() })
