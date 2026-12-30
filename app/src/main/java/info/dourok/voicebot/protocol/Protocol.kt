@@ -49,9 +49,13 @@ abstract class Protocol {
         sendText(json.toString())
     }
 
+    /** Returns once the server knows this device's tools, or is not going to ask; see WebsocketProtocol. */
+    open suspend fun awaitTools() {}
+
     /** Inject a typed query (from the control panel chat) as if the user had spoken it.
      *  Returns false if the frame was dropped -- see VoiceAssistant.onTextCommand, which retries. */
     suspend fun sendTextQuery(text: String): Boolean {
+        awaitTools()
         val json = JSONObject().apply {
             put("session_id", sessionId)
             put("type", "listen")
