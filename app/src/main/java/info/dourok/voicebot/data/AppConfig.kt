@@ -85,6 +85,14 @@ object AppConfig {
     const val MAI_OI_THRESHOLD_SPEAKING = "0.8"
 
     /**
+     * "OK Nabu" score needed to wake. The library starts at 0.90, but the model in it is the
+     * published okay_nabu v2, whose own manifest asks for 0.97. Over 8 hours of Vietnamese podcasts,
+     * each played clean and as if from across a room, 0.90 woke 17 times and 0.97 five; of 144
+     * synthetic "OK Nabu" it caught 122 and 116.
+     */
+    const val NABU_CUTOFF = "0.97"
+
+    /**
      * Software mic gain applied to captured PCM. 2026-06-28: 3.0 -> 1.0 (TẮT) — 3.0 + tanh làm
      * MÉO sóng (clip/nén) khiến PhoWhisper đọc sai, và khuếch đại ồn gây false-wake. Để AGC (HAL +
      * AutomaticGainControl) lo far-field thay vì boost cứng. 1.0 = transparent (applyGain bỏ qua).

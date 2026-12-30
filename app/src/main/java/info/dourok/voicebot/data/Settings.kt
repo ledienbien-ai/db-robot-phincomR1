@@ -34,6 +34,11 @@ object Settings {
         get() = prefs.getString("mai_oi_threshold_speaking", AppConfig.MAI_OI_THRESHOLD_SPEAKING)!!
         set(v) = prefs.edit().putString("mai_oi_threshold_speaking", v).apply()
 
+    /** "OK Nabu" score needed to wake, 0..1; higher = fewer false wakes (see AppConfig). */
+    var nabuCutoff: String
+        get() = prefs.getString("nabu_cutoff", AppConfig.NABU_CUTOFF)!!
+        set(v) = prefs.edit().putString("nabu_cutoff", v).apply()
+
     var micGain: Float
         get() = prefs.getFloat("mic_gain", AppConfig.MIC_GAIN)
         set(v) = prefs.edit().putFloat("mic_gain", v).apply()

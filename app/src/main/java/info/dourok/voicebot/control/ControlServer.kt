@@ -435,6 +435,7 @@ class ControlServer @Inject constructor(
             "wake_sensitivity" -> Settings.wakeSensitivity = v
             "wake_sensitivity_speaking" -> Settings.wakeSensitivitySpeaking = v
             "mai_oi_threshold" -> Settings.maiOiThreshold = v
+            "nabu_cutoff" -> Settings.nabuCutoff = v
             "mai_oi_threshold_speaking" -> Settings.maiOiThresholdSpeaking = v
             "mic_gain" -> v.toFloatOrNull()?.let { Settings.micGain = it }
             "mic_source" -> v.toIntOrNull()?.let { Settings.micSource = it }
@@ -548,6 +549,7 @@ class ControlServer @Inject constructor(
         o.put("wake_sensitivity", Settings.wakeSensitivity)
         o.put("wake_sensitivity_speaking", Settings.wakeSensitivitySpeaking)
         o.put("mai_oi_threshold", Settings.maiOiThreshold)
+        o.put("nabu_cutoff", Settings.nabuCutoff)
         o.put("mai_oi_threshold_speaking", Settings.maiOiThresholdSpeaking)
         o.put("mic_gain", Settings.micGain.toDouble())
         o.put("mic_source", Settings.micSource)
