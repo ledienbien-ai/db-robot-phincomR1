@@ -41,6 +41,7 @@ class RoutedProtocol(private val xiaozhi: Protocol, private val ha: Protocol) : 
     override suspend fun sendAudio(data: ByteArray) = active.sendAudio(data)
     override fun closeAudioChannel() = active.closeAudioChannel()
     override fun isAudioChannelOpened(): Boolean = active.isAudioChannelOpened()
+    override suspend fun awaitTools() = active.awaitTools()
     override suspend fun sendText(text: String): Boolean = active.sendText(text)
 
     override fun dispose() {

@@ -7,9 +7,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -26,6 +28,12 @@ class WebsocketProtocol(private val deviceInfo: DeviceInfo,
     companion object {
         private const val TAG = "WS"
         private const val OPUS_FRAME_DURATION_MS = 60
+
+        /** A server that has not begun the MCP exchange by then does not use tools. */
+        private const val TOOLS_ASKED_MS = 1_000L
+        private const val TOOLS_LISTED_MS = 4_000L
+        /** For the server to take the list in: it does not say when it has. */
+        private const val TOOLS_SETTLE_MS = 500L
 
         /** Hosts of the public Xiaozhi service (the panel's "Xiaozhi" server preset). */
         private val PUBLIC_XIAOZHI = listOf("tenclass.net", "xiaozhi.me")
@@ -48,6 +56,7 @@ class WebsocketProtocol(private val deviceInfo: DeviceInfo,
     private fun answerMcp(webSocket: WebSocket, message: JSONObject) {
         val request = message.optJSONObject("payload") ?: return
         val method = request.optString("method")
+        if (method == "initialize") toolsAsked.complete(Unit)
         val reply = mcp.handle(request) ?: return
         if (method == "tools/call") {
             val tool = request.optJSONObject("params")?.optString("name") ?: ""
@@ -56,6 +65,30 @@ class WebsocketProtocol(private val deviceInfo: DeviceInfo,
         webSocket.send(
             JSONObject().put("session_id", sessionId).put("type", "mcp").put("payload", reply).toString()
         )
+        if (method == "tools/list") {
+            val listed = toolsListed
+            scope.launch {
+                delay(TOOLS_SETTLE_MS)
+                listed.complete(Unit)
+            }
+        }
+    }
+
+    // A typed query used to leave in the same millisecond as the server's hello, while the server
+    // asks for the tools 0.1 to 1.2 s later (measured 2026-12-30). The model then answered without
+    // any tool: "I have set the timer", and nothing was set. Speech never hits this, it takes longer.
+    @Volatile private var toolsAsked = CompletableDeferred<Unit>()
+    @Volatile private var toolsListed = CompletableDeferred<Unit>()
+
+    override suspend fun awaitTools() {
+        val asked = toolsAsked
+        val listed = toolsListed
+        if (withTimeoutOrNull(TOOLS_ASKED_MS) { asked.await() } != null) {
+            withTimeoutOrNull(TOOLS_LISTED_MS) { listed.await() }
+        }
+        // Waited once is enough for this connection, whatever the server did.
+        asked.complete(Unit)
+        listed.complete(Unit)
     }
 
     private var isOpen: Boolean = false
@@ -119,6 +152,8 @@ class WebsocketProtocol(private val deviceInfo: DeviceInfo,
     override suspend fun openAudioChannel(): Boolean = withContext(Dispatchers.IO) {
         // Close any previous connection.
         closeAudioChannel()
+        toolsAsked = CompletableDeferred()
+        toolsListed = CompletableDeferred()
         helloReceived = CompletableDeferred()  // reset -> await waits for the NEW connection's hello
 
         // Resolve the endpoint NOW rather than at construction: the OTA check that provisions it
