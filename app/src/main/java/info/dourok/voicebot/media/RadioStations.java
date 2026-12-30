@@ -132,7 +132,7 @@ public final class RadioStations {
     }
 
     /** Lower case, no Vietnamese tone or vowel marks, letters and digits only. */
-    static String normalise(String s) {
+    public static String normalise(String s) {
         String lower = s.toLowerCase(new Locale("vi")).replace('đ', 'd');
         String bare = Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
         return bare.replaceAll("[^a-z0-9]+", "");

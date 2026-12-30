@@ -269,6 +269,8 @@ những thiết bị đó dùng được ngay với loa.
 | "Phòng ngủ đang bao nhiêu độ?", "đèn có bật không?" | `self.home.get_state` | `device` (tuỳ chọn) |
 | "Giá vàng SJC hôm nay?", "vàng nhẫn bao nhiêu?" | `self.market.get_gold_price` | — |
 | "Giá xăng RON 95?", "xăng tăng hay giảm?" | `self.market.get_fuel_price` | — |
+| "Một đô bằng bao nhiêu tiền Việt?", "tỷ giá yên Nhật?" | `self.market.get_exchange_rate` | `currency` (tuỳ chọn) |
+| "Kết quả xổ số miền Bắc?", "xổ số Bến Tre?" | `self.lottery.get_results` | `place`, `date` dd/mm/yyyy (tuỳ chọn) |
 | "Hôm nay mùng mấy âm?", "giờ hoàng đạo hôm nay?" | `self.calendar.get_lunar_date` | `date` dd/mm/yyyy (tuỳ chọn) |
 | "Còn bao lâu tới Tết?", "rằm tháng giêng là ngày nào?" | `self.calendar.lunar_to_solar` | `day`, `month`, `year` và `leap` (tuỳ chọn) |
 | "Xem tử vi hôm nay cho người sinh 31/7/1999" | `self.calendar.get_horoscope_facts` | `birth_date` dd/mm/yyyy |

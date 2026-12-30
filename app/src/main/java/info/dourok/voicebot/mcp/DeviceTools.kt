@@ -6,6 +6,8 @@ import info.dourok.voicebot.ha.HomeTools
 import info.dourok.voicebot.link.DisplayCard
 import info.dourok.voicebot.lunar.LunarAnswers
 import info.dourok.voicebot.lunar.LunarCalendar
+import info.dourok.voicebot.market.ExchangeRates
+import info.dourok.voicebot.market.LotteryResults
 import info.dourok.voicebot.market.MarketPrices
 import info.dourok.voicebot.domain.voice.AppLog
 import info.dourok.voicebot.media.LocalMusicPlayer
@@ -273,6 +275,42 @@ object DeviceTools {
             val text = MarketPrices.fuelText()
             card { DisplayCard.table("fuel", "Giá xăng dầu", "Petrolimex · vùng 1", MarketPrices.fuelTable()) }
             text
+        })
+        .add(tool(
+            "self.market.get_exchange_rate",
+            "Trả về tỷ giá ngoại tệ hôm nay của Vietcombank so với đồng Việt Nam: mua tiền mặt, mua " +
+                "chuyển khoản, bán ra. LUÔN gọi công cụ này khi người dùng hỏi giá đô, tỷ giá, một đô " +
+                "bằng bao nhiêu tiền Việt, đổi tiền Hàn, yên, euro…; không tự đoán. Người dùng muốn MUA " +
+                "ngoại tệ thì dùng giá bán ra, muốn BÁN thì dùng giá mua.\n" +
+                "Args:\n  currency: mã tiền tệ ISO (USD, EUR, JPY, KRW, CNY…); bỏ trống để lấy tất cả.\n" +
+                "Returns today's exchange rates against the Vietnamese dong.",
+            arguments(JSONObject().put("currency", JSONObject().put("type", "string"))),
+        ) { args ->
+            val text = ExchangeRates.text(args.optString("currency", ""))
+            // "gold" is the display's name for a buy/sell table; its title says what this one is
+            card { DisplayCard.table("gold", "Tỷ giá", "Vietcombank", ExchangeRates.table()) }
+            text
+        })
+        .add(tool(
+            "self.lottery.get_results",
+            "Trả về kết quả xổ số kiến thiết: miền Bắc, miền Trung, miền Nam hoặc một tỉnh. LUÔN gọi " +
+                "công cụ này khi người dùng hỏi kết quả xổ số, giải đặc biệt; không bao giờ tự bịa số. " +
+                "Đọc giải đặc biệt trước, đọc từng chữ số; các giải khác chỉ đọc khi được hỏi. Nói rõ " +
+                "ngày quay, vì kết quả mới nhất có thể là của hôm trước. Không dự đoán số.\n" +
+                "Args:\n" +
+                "  place: 'miền Bắc', 'miền Trung', 'miền Nam' hoặc tên tỉnh ('Bến Tre', 'TP.HCM'); không " +
+                "rõ thì hỏi lại.\n" +
+                "  date: dd/mm/yyyy (tuỳ chọn); bỏ trống là kỳ mới nhất.\n" +
+                "Returns Vietnamese state lottery results.",
+            arguments(
+                JSONObject()
+                    .put("place", JSONObject().put("type", "string"))
+                    .put("date", JSONObject().put("type", "string")),
+                "place",
+            ),
+        ) { args ->
+            val date = args.optString("date", "").trim()
+            LotteryResults.text(args.optString("place", ""), if (date.isEmpty()) null else LunarAnswers.parseDate(date, today()))
         })
         .add(tool(
             "self.calendar.get_lunar_date",
