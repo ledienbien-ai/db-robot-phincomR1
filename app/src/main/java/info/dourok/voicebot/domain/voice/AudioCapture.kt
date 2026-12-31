@@ -10,6 +10,6 @@ interface AudioCapture {
     /** Stop recording and release the microphone. */
     fun stop()
 
-    /** Discard whatever's already buffered (e.g. audio captured while a connect was in flight). */
-    fun drainBuffered()
+    /** Skip buffered audio captured before [time] (epoch ms), such as our own wake chime. */
+    fun discardBefore(time: Long)
 }

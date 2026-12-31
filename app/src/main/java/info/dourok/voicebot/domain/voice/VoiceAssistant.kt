@@ -365,10 +365,10 @@ class VoiceAssistant @Inject constructor(
             isAwake = true
             if (!protocol.isAudioChannelOpened()) protocol.openAudioChannel()
         }
-        // openAudioChannel() suspends on the connect+hello handshake; the mic keeps buffering the
-        // whole time (see AudioRecorder's 50-frame channel), so what's queued right now is stale
-        // audio from before the connection was ready, not the command the user is about to say.
-        capture.drainBuffered()
+        // openAudioChannel() suspends on the connect+hello handshake (0.4 to 2.2 s measured) while
+        // the mic keeps buffering. People start talking at the chime, not when a server they cannot
+        // see is ready, so only what holds the wake word and the chime itself is skipped.
+        capture.discardBefore(micGateUntil)
         protocol.sendStartListening(ListeningMode.AUTO_STOP)
         startAgc()
         state.value = VoiceState.LISTENING
@@ -583,7 +583,7 @@ class VoiceAssistant @Inject constructor(
         LocalMusicPlayer.holdForVoice()
         chimeGuard(sounds.playWake())
         if (!protocol.isAudioChannelOpened()) protocol.openAudioChannel()
-        capture.drainBuffered()
+        capture.discardBefore(micGateUntil)
         protocol.sendStartListening(ListeningMode.AUTO_STOP)
         isAwake = true
         startAgc()
@@ -628,7 +628,7 @@ class VoiceAssistant @Inject constructor(
             if (!isAwake) {
                 chimeGuard(sounds.playWake())
                 if (!protocol.isAudioChannelOpened()) protocol.openAudioChannel()
-                capture.drainBuffered()
+                capture.discardBefore(micGateUntil)
                 protocol.sendStartListening(ListeningMode.AUTO_STOP)
                 isAwake = true
                 startAgc()

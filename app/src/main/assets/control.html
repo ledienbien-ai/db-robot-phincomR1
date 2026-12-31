@@ -1187,7 +1187,8 @@ select:active,select:focus{box-shadow:0 0 0 4px var(--grad-dim);}
 
       <!-- OK Nabu: cutoff is compiled into libmicro_wake_word_jni.so -> nothing to tune -->
       <div id="nabuWake">
-        <div class="hint">OK Nabu dùng ngưỡng cố định dựng sẵn trong thư viện — không chỉnh được.<details><summary>Chi tiết</summary><p>Nếu loa hay tự thức hoặc khó gọi, hãy đổi sang engine khác.</p></details></div>
+        <div class="row"><label>Ngưỡng</label><input type="range" id="nbC" min="0.90" max="0.99" step="0.01"><span class="val" id="nbCv">–</span></div>
+        <div class="hint">Loa tự bật khi không ai gọi: kéo lên. Khó gọi: kéo xuống. Có tác dụng ngay, không cần restart.<details><summary>Chi tiết</summary><p>Đây là điểm tối thiểu để loa coi một câu là "OK Nabu". Mặc định 0.97 là mức tác giả mô hình khuyến nghị.</p></details></div>
       </div>
 
       <!-- Nabi ơi (microWakeWord, beta): tunable score threshold -->
@@ -1775,6 +1776,7 @@ function render(s){
     if(s.voice_server==='ha')activateSeg(SRV_PRESET_IDS.concat('srvHa'),'srvHa');
     else{activateSeg(SRV_PRESET_IDS,k?SRV_PRESET[k].id:null);$('srvHa').classList.remove('on');}})();
   $('msDb').classList.toggle('on',isMusicPreset(s.music_url));
+  $('nbC').value=parseFloat(s.nabu_cutoff||'0.97');$('nbCv').textContent=s.nabu_cutoff||'0.97';
   $('moT').value=parseFloat(s.mai_oi_threshold||'0.5');$('moTv').textContent=s.mai_oi_threshold||'0.5';
   $('moTs').value=parseFloat(s.mai_oi_threshold_speaking||'0.5');$('moTsv').textContent=s.mai_oi_threshold_speaking||'0.5';
   const sig=JSON.stringify(s.chat);
@@ -1797,6 +1799,7 @@ $('mvol').oninput=e=>{const p=volPct(e.target.value);$('mvolv').textContent=p+'%
 bindSlider('lden','ldenv','loudness_mb',v=>(v/100).toFixed(1)+' dB',v=>v);
 bindSlider('ws','wsv','wake_sensitivity',fmt2);
 bindSlider('wss','wssv','wake_sensitivity_speaking',fmt2);
+bindSlider('nbC','nbCv','nabu_cutoff',fmt2);
 bindSlider('moT','moTv','mai_oi_threshold',fmt2);
 bindSlider('moTs','moTsv','mai_oi_threshold_speaking',fmt2);
 bindSlider('agct','agctv','agc_target',fmt2,v=>v);

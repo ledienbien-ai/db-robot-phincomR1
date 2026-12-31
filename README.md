@@ -141,7 +141,7 @@ phép chọn **nền**: một trong 6 nền hologram động do trang tự vẽ,
 
 | Tên | Ghi chú |
 |---|---|
-| **OK Nabu** (mặc định) | Ổn định, không cần chỉnh |
+| **OK Nabu** (mặc định) | Chỉnh được ngưỡng: kéo lên nếu loa tự bật nhầm |
 | **Alexa** | Chỉnh được độ nhạy, riêng cho lúc yên lặng và lúc loa đang phát tiếng |
 | **Nabi ơi** (thử nghiệm) | Chỉnh được ngưỡng |
 
